@@ -62,18 +62,108 @@ def create_html_worksheet(title, problems, answers):
 def generate_cubic_expansion_problems(num_problems=14):
     # (ここにご自身の作成した generate_problem_patern1〜7 の関数定義をペースト)
     def generate_problem():
-        a = random.choice([i for i in range(-10, 11) if i != 0])
-        problem = f'(x {"-" if a < 0 else "+"} {abs(a)})³'
-        answer = f"x³ + {3*a}x² + {3*a**2}x + {a**3}"
-        return problem, format_answer(answer)
-    
-    def generate_problem_patern2():
-        a = random.randint(2, 5); b = random.choice([i for i in range(-10, 11) if i != 0])
-        problem = f'({a}x {"-" if b < 0 else "+"} {abs(b)})³'
-        answer = f"{a**3}x³ + {3*(a**2)*b}x² + {3*a*(b**2)}x + {b**3}"
-        return problem, format_answer(answer)
-    # ... 他のパターンも同様に定義 ...
+        """(x + a)³ の形式の問題を生成する関数"""
+        a = random.choice([i for i in range(-10, 11) if i !=0])
 
+        #問題の文字列を作成
+        if a < 0:
+            problem = f'(x - {-a})³'
+        else:
+            problem = f'(x + {a})³'
+
+        #解答を計算(展開公式: (x + a)³ = x³ + 3ax² + 3a²x + a³)
+        #  x³の係数
+        coeff3 = 1
+        #  x²の係数 
+        coeff2 = 3 * a
+        #  xの係数
+        coeff1 = 3 * (a**2)
+        #  定数項
+        const = a**3
+
+        answer = f'x³ + ({coeff2}x² + ({coeff1})x + ({const}))'
+    
+        answer = answer.replace('+ (-', '- ').replace(')', '').replace('(', '')
+
+        return problem, answer
+
+    def generate_problem_patern2():
+        # (ax + b)³ の形式
+        a = random.randint(2, 5)
+        b = random.choice([i for i in range(-10, 11)if i !=0])
+        if b < 0: problem = f'({a}x - {-b})³'
+        else: problem = f'({a}x + {b})³'
+        coeff3 = a**3
+        coeff2 = 3 * (a**2) * b
+        coeff1 = 3* a* (b**2)
+        const = b**3
+        answer = f"{coeff3}x³ + ({coeff2})x² + ({coeff1})x + ({const})"
+        answer = answer.replace('+ (-', '- ').replace(')', '').replace('(', '')
+        return problem, answer
+
+    def generate_problem_patern3():
+        # (ax + by)³
+        a = random.randint(2, 5)
+        b = random.choice([i for i in range(-10, 11)if i !=0])
+        if b < 0: 
+        
+            problem = f'({a}x - {-b}y)³'
+        else: 
+            problem = f'({a}x + {b}y)³'
+    # 回答を計算((ax+by)³ = (ax)³ + 3(ax)²(by) + 3(ax)(by)² + (by)³)
+        coeff3 = a**3
+        coeff2 = 3 * (a**2) * b  
+        coeff1 = 3 * a * (b**2)
+        const = b **3
+        answer = f'{coeff3}x³ + {coeff2}x²y + {coeff1}xy² + {const}y³'
+        answer = answer.replace('+ (-', '- ').replace(')', '').replace('(', '')
+        return problem, answer
+
+    def generate_problem_patern4():
+        #(x + a)(x² - ax + a²)のパターン
+        a = random.randint(2, 10)
+        problem = f'(x+{a}) (x² - {a}x + {a**2})'
+        answer = f'x³ + {a**3}'
+        return problem, answer
+
+    def generate_problem_patern5():
+        #(x - a)(x² + ax + a²)のパターン
+        a = random.randint(2, 10)
+        problem = f'(x-{a})(x² + {a}x + {a**2})'
+        answer = f'x³-{a**3}'
+        return problem, answer
+
+    def generate_problem_patern6():
+        """(x - a)³ の形式の問題を生成する関数"""
+        a = random.randint(2, 10) # 正の整数aを使う
+        problem = f'(x - {a})³'
+    # 解答を計算: (x - a)³ = x³ - 3ax² + 3a²x - a³
+        coeff2 = -3 * a
+        coeff1 = 3 * (a**2)
+        const = -(a**3)
+        answer = f'x³ - {abs(coeff2)}x² + {coeff1}x - {abs(const)}'
+        return problem, answer
+
+    def generate_problem_patern7():
+        """(x+y+a)(x²+y²+a²-xy-ay-ax) の形式の問題を生成する関数"""
+        a = random.randint(2, 9)
+        problem = f'(x + y + {a})(x² + y² + {a*a} - xy - {a}y - {a}x)'
+        answer = f'x³ + y³ + {a**3} - {3*a}xy'
+        return problem, answer
+
+    while True:
+        try:
+            問題数 = int(input('問題を何問にしますか？:'))
+            break
+        except ValueError:
+            print('数字を入れてください。')
+
+    title = '３乗の展開プリント'
+
+    problems = []
+    answers = []
+    problem_generators = [generate_problem, generate_problem_patern2, generate_problem_patern3, generate_problem_patern4, generate_problem_patern5, generate_problem_patern6, generate_problem_patern7]
+    
     problem_generators = [generate_problem, generate_problem_patern2] # 全ての展開パターン関数をリストに
     
     # 各パターンから均等に出題し、シャッフルする
